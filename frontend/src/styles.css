@@ -1,0 +1,164 @@
+/* Self-hosted so the app works on a plant network with no route to the internet. */
+@import "@fontsource-variable/archivo";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-steel-ground text-steel-ink antialiased;
+    /* A hairline blueprint grid. Barely visible — it registers as texture on the ground
+       rather than as a pattern, and gives the white cards something to sit on. */
+    background-image:
+      linear-gradient(rgba(30, 139, 222, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 139, 222, 0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Every number that can change in place gets tabular figures. Proportional digits make
+     a live rate counter jitter horizontally, which is unreadable at a glance. */
+  .tnum,
+  table,
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-azure-400/70 ring-offset-1 ring-offset-white;
+  }
+
+  ::selection {
+    @apply bg-azure-200 text-steel-ink;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-steel-line bg-white shadow-card;
+  }
+
+  /* Section labels: small, spaced, quiet. The instrument-panel convention — the label
+     recedes so the value it names can carry the weight. */
+  .label {
+    @apply text-[10px] font-semibold uppercase tracking-[0.09em] text-steel-muted;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-steel-line
+           bg-white px-3 py-1.5 text-sm font-medium text-steel-body shadow-sm transition
+           hover:border-steel-line-strong hover:bg-steel-sunken hover:text-steel-ink
+           active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45
+           disabled:hover:translate-y-0 disabled:hover:bg-white;
+  }
+
+  /* azure-600, not azure-500: white on 500 is only 3.6:1, which fails AA for the 14px
+     button label. 600 gives 5.2:1 and is visually near-identical. */
+  .btn-primary {
+    @apply border-azure-700 bg-azure-600 text-white shadow-sm
+           hover:border-azure-700 hover:bg-azure-700 hover:text-white;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-steel-line bg-steel-sunken px-2.5 py-1.5 text-sm
+           text-steel-ink transition placeholder:text-steel-muted
+           hover:border-steel-line-strong
+           focus:border-azure-500 focus:bg-white focus:outline-none
+           focus:ring-2 focus:ring-azure-200;
+  }
+
+  select.input {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 8l3-3.5' fill='none' stroke='%237C93A6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+  }
+
+  /* Keycaps are drawn as physical keys — this UI is worked by keyboard for hours, so the
+     shortcuts should look like the thing you press. */
+  .kbd {
+    @apply inline-flex h-5 min-w-[1.3rem] items-center justify-center rounded border
+           border-steel-line-strong bg-white px-1 font-mono text-[10px] font-medium
+           text-steel-body;
+    box-shadow: 0 1px 0 theme("colors.steel.line-strong");
+  }
+
+  /* A thin rule that fades out — used under panel headers so the divider does not cut
+     the card in half. */
+  .rule-fade {
+    background: linear-gradient(
+      to right,
+      theme("colors.steel.line") 0%,
+      theme("colors.steel.line") 70%,
+      transparent 100%
+    );
+  }
+}
+
+/* Range inputs: these are risk ceilings the user physically drags, so they read as a
+   machined control rather than a browser default. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: theme("colors.steel.line");
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #fff;
+  border: 4px solid theme("colors.azure.500");
+  box-shadow: 0 1px 3px rgba(11, 34, 51, 0.22);
+  cursor: grab;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  border-color: theme("colors.azure.600");
+  transform: scale(1.08);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+input[type="range"]:disabled {
+  opacity: 0.5;
+}
+input[type="range"]:disabled::-webkit-slider-thumb {
+  border-color: theme("colors.steel.muted");
+  cursor: not-allowed;
+}
+
+/* New units entering the monitor. Functional, not decorative: the eye needs to catch
+   which thumbnail is new in a strip that scrolls continuously. */
+@keyframes unit-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-unit-in {
+  animation: unit-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-unit-in {
+    animation: none;
+  }
+  * {
+    transition-duration: 1ms !important;
+  }
+}
